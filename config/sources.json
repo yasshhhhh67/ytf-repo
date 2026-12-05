@@ -8,6 +8,10 @@
   "mit.edu": 1, "stanford.edu": 1, "berkeley.edu": 1, "cmu.edu": 1, "harvard.edu": 1, "ox.ac.uk": 1, "cam.ac.uk": 1,
   "d2l.ai": 1, "distill.pub": 1, "cs231n.github.io": 1,
   "spectrum.ieee.org": 2, "britannica.com": 2, "arstechnica.com": 2, "quantamagazine.org": 2, "technologyreview.com": 2,
+  "blog.google": 1, "theverge.com": 2, "techcrunch.com": 2, "engadget.com": 2, "bbc.co.uk": 2, "bbc.com": 2,
+  "theguardian.com": 2, "bleepingcomputer.com": 2, "wired.com": 2,
+  "qwenlm.github.io": 1, "thehackernews.com": 2, "securityweek.com": 2, "macrumors.com": 2, "9to5mac.com": 2,
+  "9to5google.com": 2, "androidauthority.com": 2, "tomshardware.com": 2, "cnbc.com": 2, "the-decoder.com": 2,
   "en.wikipedia.org": 3
  }
 }
