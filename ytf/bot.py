@@ -1,6 +1,7 @@
 """Telegram bot (long polling, no open ports). Only the allow-listed chat can use it.
 Buttons: ✅ Approve / ❌ Reject on approval cards.
-Commands: /status · /pause · /resume · /add <short topic> · /addlong <long topic> · /help"""
+Commands: /status · /pause · /resume · /add <short topic> · /addlong <long topic> · /help
+Unknown text (or /add with no topic) gets the HELP message."""
 import json, re, time
 from pathlib import Path
 
@@ -9,8 +10,19 @@ import requests
 from . import auto
 from .common import cred, log
 
-HELP = ('Commands:\n/status – upcoming slots\n/pause – stop producing new videos\n/resume – continue\n'
-        '/add <topic> – put a Short topic at the front of the queue\n/addlong <topic> – same for the long video')
+HELP = ('🎬 Schedule: 1 Short every day at 9 PM IST, and 1 long video on the 7th of each month at 9 PM IST.\n'
+        'Each video is made from the next queued topic, uploaded PRIVATE and sent here first. '
+        'Nothing goes public until you approve it.\n\n'
+        'Buttons\n'
+        '✅ Approve – schedule the video for its slot (if that time has passed, the next free 9 PM)\n'
+        '❌ Reject – keep it private; a replacement with a new topic is made if there is time (up to 3 tries per slot)\n\n'
+        'Commands\n'
+        '/status – recent and upcoming slots, pause state, topic queue, approvals in a row\n'
+        '/pause – stop making new videos (already approved ones still post)\n'
+        '/resume – start making videos again\n'
+        '/add <topic> – make this the next Short topic\n'
+        '/addlong <topic> – make this the next long video topic\n'
+        '/help – show this message')
 
 
 def main():
@@ -55,7 +67,7 @@ def main():
                     elif text.startswith('/addlong ') or text.startswith('/add '):
                         fmt = 'long' if text.startswith('/addlong') else 'short'; topic = text.split(' ', 1)[1].strip()[:140]
                         with auto.state() as st:
-                            st['topics'][fmt].insert(0, topic)
+                            st['topics'][fmt].insert(0, topic); st.setdefault('manual', []).append(topic)
                         send(f'➕ Next {fmt} topic: {topic}')
                     else:
                         send(HELP)

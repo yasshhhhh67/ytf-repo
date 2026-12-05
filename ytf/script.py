@@ -9,7 +9,8 @@ from .common import log, read_json, write_json
 
 WORDS = {'long': (1050, 1400), 'short': (90, 120)}
 BANNED = ['in this video', "let's dive", 'dive in', 'buckle up', 'game-changer', 'game changer', 'revolutionary',
-          'have you ever wondered', 'in today', 'without further ado', 'mind-blowing', 'unlock the', 'delve']
+          'have you ever wondered', 'in today', 'without further ado', 'mind-blowing', 'unlock the', 'delve',
+          'only time will tell', 'the future is here', 'in a world where', 'the possibilities are endless']
 
 VOICE_GUIDE = """Channel voice ("Future Mechanism"): a great teacher explaining to a curious 12-year-old with no tech background.
 - One idea per sentence. Everyday words. Short spoken sentences (aim for 8-14 words, never more than 22).
@@ -21,6 +22,31 @@ VOICE_GUIDE = """Channel voice ("Future Mechanism"): a great teacher explaining 
   "buckle up", "game-changer", "revolutionary", "mind-blowing", "delve"), no "have you ever wondered".
 - Numbers below ten as words ("two cores", "one step"); larger numbers as digits ("1,024 cores").
 - Never repeat an earlier sentence word for word, including in the recap: restate ideas in fresh words."""
+
+
+
+def news_guide(proj):
+    """Extra rules for videos about a real, recent story (project.json "news"); empty for evergreen topics."""
+    nm = proj.get('news')
+    if not nm:
+        return ''
+    return f"""THIS IS A NEWS VIDEO ({'A LEAK / RUMOUR, NOT CONFIRMED' if nm['kind'] == 'leak' else 'confirmed news'}) about a real story reported on {nm['published']} ({nm['kind'].replace('_', ' ')}: {nm['why_now']}).
+These rules OVERRIDE "no trivia" above:
+- Name the real company, product, service or group involved, and use the key real numbers from the sources
+  (price, how many people, how much faster/bigger). Specifics are what make it feel real, not AI-made.
+- Say what happened within the first two sentences. Mark it as new with "just" or "now" (never "today" or "this week":
+  the video goes out a day or two later).
+- Then explain how it works or why it happened with one everyday analogy, then what it means for the viewer
+  (what changes for them, what they can do).
+- Only what the sources say: no guessing about what happens next, no invented reactions, no hype.
+- Leaks and rumours: say clearly in the first two sentences that it is a leak or rumour and who reported it
+  ("a new leak from ...", "reportedly"), and never state a leaked detail as confirmed fact.
+- What a CEO or company said: attribute it ("Nvidia's CEO Jensen Huang said ..."); never put words in anyone's mouth.
+- Security problems: name the affected software and what attackers can do, then what the viewer should do (update,
+  change a setting). Never explain how to exploit it.
+- No generic lines that could fit any story ("AI is changing everything", "the future is here", "only time will
+  tell", "this raises big questions"). Every sentence must be about THIS story."""
+
 
 FACT = {'type': 'object', 'additionalProperties': False, 'required': ['id', 'fact', 'source', 'quote'],
         'properties': {'id': {'type': 'string', 'pattern': '^F[0-9]{1,2}$'}, 'fact': {'type': 'string', 'maxLength': 220},
@@ -99,6 +125,7 @@ def outline(proj, P):
     sources = read_json(P / 'research' / 'sources.json'); plan = read_json(P / 'research' / 'plan.json')
     o = llm.complete_json('outline', f"""Plan the story of a 7-10 minute YouTube explainer for the channel "Future Mechanism".
 Topic: {proj['topic']}
+{news_guide(proj)}
 Angle: {plan['angle']}
 Viewer takeaway: {plan['takeaway']}
 Questions to answer: {plan['questions']}
@@ -283,6 +310,7 @@ def write_long(proj, P):
     {'End the video with a short recap of the big idea and a one-line sign-off (a natural invitation to follow is fine).' if last else 'End with a sentence that makes the viewer curious about what comes next.'}
 
     {VOICE_GUIDE}
+    {news_guide(proj)}
 
     Rules: state facts ONLY from this chapter's fact list and tag each segment with the fact ids it uses ("facts": [...]);
     segments without new facts have "facts": []. Never copy wording from quotes. Each segment is one or two short
@@ -345,7 +373,7 @@ def short_facts(proj, P):
     o = llm.complete_json('short_facts', f"""Pick the 5-8 facts a 45-second YouTube Short needs to explain this simply.
 Topic: {proj['topic']}
 Angle: {plan['angle']}
-Choose facts a curious 12-year-old can understand without jargon; skip trivia (names, dates, model numbers).
+Choose facts a curious 12-year-old can understand without jargon; {'for this NEWS video, include the facts that say exactly what happened (who, what, the key numbers) and why it matters.' if proj.get('news') else 'skip trivia (names, dates, model numbers).'}
 Each fact: id F1..., plain-language "fact", source id, and a quote copied EXACTLY (15-400 chars) from that source.
 
 Sources:
@@ -366,6 +394,7 @@ def write_short(proj, P, parent_P=None):
     s = llm.complete_json('script_short', f"""Write a YouTube Short (40-50 seconds, 95-115 words) for "Future Mechanism".
 Angle: {proj['topic']}
 It is a standalone vertical video (not a trailer), {origin}.
+{news_guide(proj)}
 
 {HOOK_RULES.format(n=9)}
 

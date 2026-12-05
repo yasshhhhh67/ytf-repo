@@ -58,16 +58,28 @@ def fetch_url(url):
     return {'url': r.url, 'title': (meta.title if meta and meta.title else url), 'publisher': urlparse(r.url).hostname, 'text': text}
 
 
+def news_brief(nm):
+    """Prompt lines describing the real story behind a news topic (empty for evergreen topics)."""
+    if not nm:
+        return ''
+    arts = '\n'.join(f'  - {a["title"]} ({a["feed"]}) {a["url"]}' for a in nm['articles'])
+    return (f"""This is a TIMELY video ({nm['kind'].replace('_', ' ')}) about a real story first reported on {nm['published']}.
+Today is {time.strftime('%d %B %Y')}. What is new: {nm['why_now']}
+Articles about it (fetched for you as the primary sources):
+{arts}
+Your own knowledge may be older than this story: trust the sources, never fill gaps from memory.\n""")
+
+
 def run(proj, P):
-    topic, fmt = proj['topic'], proj['format']
+    topic, fmt, nm = proj['topic'], proj['format'], proj.get('news')
     plan = llm.complete_json('research_plan', f"""Plan research for an educational YouTube {'7-10 minute video' if fmt == 'long' else 'Short'}
 for the channel "Future Mechanism" (AI & technology explained for a curious international audience).
 Topic: {topic}
-
+{news_brief(nm)}
 Return:
 - angle: the specific explanatory angle that makes this video useful and original (not a generic overview)
 - takeaway: the one thing a viewer should understand at the end
-- wikipedia_titles: exact English Wikipedia article titles that cover the core concepts
+- wikipedia_titles: exact English Wikipedia article titles that cover the core concepts (background for the story)
 - urls: up to 10 specific pages you are confident exist, ONLY from these domains (official docs, papers, universities,
   manufacturers, quality tech press): {', '.join(config('sources.json')['domains'])}
 - questions: the key questions the script must answer""", PLAN_SCHEMA)
@@ -88,6 +100,13 @@ Return:
         sources.append(rec)
         log('source ok', id=rec['id'], url=src['url'], chars=len(text), tier=t)
 
+    for a in (nm or {}).get('articles', []):                   # the real story comes first
+        try:
+            add(fetch_url(a['url']), 'news')
+        except Exception as e:  # noqa: BLE001
+            log('news article fetch failed', url=a['url'], err=str(e)[:150])
+    if nm and not any(s['kind'] == 'news' for s in sources):
+        raise RuntimeError('research: none of the news articles could be fetched; not making a news video from memory')
     for title in plan['wikipedia_titles']:
         try:
             add(fetch_wikipedia(title), 'wikipedia')
@@ -112,9 +131,10 @@ def pack(P, budget=48000):
     """Source texts for prompts, trimmed to a total character budget (tier 1 sources get more room)."""
     sources = read_json(P / 'research' / 'sources.json')
     weights = {1: 1.5, 2: 1.2, 3: 1.0}
-    total_w = sum(weights[s['tier']] for s in sources)
+    w = lambda s: 2.0 if s.get('kind') == 'news' else weights[s['tier']]     # the story itself gets the most room
+    total_w = sum(w(s) for s in sources)
     out = []
     for s in sources:
-        n = int(budget * weights[s['tier']] / total_w)
+        n = int(budget * w(s) / total_w)
         out.append(f'[{s["id"]}] {s["title"]} ({s["publisher"]}, tier {s["tier"]})\n{s["text"][:n]}')
     return '\n\n'.join(out)

@@ -1,0 +1,33 @@
+{
+ "_comment": "News feeds the topic picker reads. area is a hint for the mix. Article links must be on sources.json's allowlist or the item is ignored.",
+ "feeds": [
+  {"name": "OpenAI News", "area": "ai", "url": "https://openai.com/news/rss.xml"},
+  {"name": "Google AI Blog", "area": "ai", "url": "https://blog.google/innovation-and-ai/technology/ai/rss/"},
+  {"name": "Google DeepMind", "area": "ai", "url": "https://deepmind.google/blog/rss.xml"},
+  {"name": "Hugging Face", "area": "ai", "url": "https://huggingface.co/blog/feed.xml"},
+  {"name": "NVIDIA Blog", "area": "ai", "url": "https://blogs.nvidia.com/feed/"},
+  {"name": "MIT Technology Review AI", "area": "ai", "url": "https://www.technologyreview.com/topic/artificial-intelligence/feed"},
+  {"name": "The Verge AI", "area": "ai", "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml"},
+  {"name": "TechCrunch AI", "area": "ai", "url": "https://techcrunch.com/category/artificial-intelligence/feed/"},
+  {"name": "The Verge", "area": "tech", "url": "https://www.theverge.com/rss/index.xml"},
+  {"name": "Engadget", "area": "tech", "url": "https://www.engadget.com/rss.xml"},
+  {"name": "IEEE Spectrum", "area": "tech", "url": "https://spectrum.ieee.org/feeds/feed.rss"},
+  {"name": "TechCrunch", "area": "tech", "url": "https://techcrunch.com/feed/"},
+  {"name": "BBC Technology", "area": "news", "url": "https://feeds.bbci.co.uk/news/technology/rss.xml"},
+  {"name": "The Guardian Technology", "area": "news", "url": "https://www.theguardian.com/uk/technology/rss"},
+  {"name": "BleepingComputer", "area": "problems", "url": "https://www.bleepingcomputer.com/feed/"},
+  {"name": "Wired Security", "area": "problems", "url": "https://www.wired.com/feed/category/security/latest/rss"},
+  {"name": "The Hacker News", "area": "problems", "url": "https://feeds.feedburner.com/TheHackersNews"},
+  {"name": "SecurityWeek", "area": "problems", "url": "https://www.securityweek.com/feed/"},
+  {"name": "MacRumors", "area": "leaks", "url": "https://feeds.macrumors.com/MacRumors-All"},
+  {"name": "9to5Mac", "area": "leaks", "url": "https://9to5mac.com/feed/"},
+  {"name": "9to5Google", "area": "leaks", "url": "https://9to5google.com/feed/"},
+  {"name": "Android Authority", "area": "leaks", "url": "https://www.androidauthority.com/feed/"},
+  {"name": "Tom's Hardware", "area": "leaks", "url": "https://www.tomshardware.com/feeds.xml"},
+  {"name": "CNBC Technology", "area": "news", "url": "https://www.cnbc.com/id/19854910/device/rss/rss.html"},
+  {"name": "Apple Newsroom", "area": "tech", "url": "https://www.apple.com/newsroom/rss-feed.rss"},
+  {"name": "NVIDIA Newsroom", "area": "ai", "url": "https://nvidianews.nvidia.com/releases.xml"},
+  {"name": "Qwen (Alibaba) Blog", "area": "ai", "url": "https://qwenlm.github.io/blog/index.xml"},
+  {"name": "The Decoder", "area": "ai", "url": "https://the-decoder.com/feed/"}
+ ]
+}
